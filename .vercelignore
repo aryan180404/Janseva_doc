@@ -1,0 +1,15 @@
+# Never upload keys, citizen data or local tools, even when deploying from this folder.
+.env
+.env.*
+*.env
+node_modules
+.venv*
+/api/data
+/web/.next
+/speech
+/tools
+/docs
+/supabase
+/graphify-out
+/.claude
+/.impeccable

@@ -36,6 +36,8 @@ class Settings:
     access_code: str = field(default="", repr=False)
     web_origins: tuple[str, ...] = ()
     data_dir: Path = API_DIR / "data"
+    # Vercel: several short-lived copies of the backend, and only /tmp can be written to.
+    serverless: bool = False
 
     @property
     def supabase_key(self) -> str:
@@ -78,4 +80,6 @@ def load_settings(env_file: Path | None = None) -> Settings:
         wati_webhook_secret=get("WATI_WEBHOOK_SECRET"),
         access_code=get("ACCESS_CODE"),
         web_origins=tuple(o.strip().rstrip("/") for o in get("WEB_ORIGINS").split(",") if o.strip()),
+        data_dir=Path("/tmp/janseva") if get("VERCEL") else API_DIR / "data",
+        serverless=bool(get("VERCEL")),
     )

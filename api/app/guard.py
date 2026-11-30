@@ -63,6 +63,27 @@ MIN_CODE = 12
 _PRIVATE = ("/applications", "/docs", "/redoc", "/openapi.json")
 
 
+API_PREFIX = "/api"
+
+
+class StripPrefix:
+    """One website address can serve the site and, under /api, this backend. Runs before every other check,
+    so ``/api/x`` gets exactly the treatment of ``/x``. Edits the scope in place: the server logs from it."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] in ("http", "websocket"):
+            path = scope["path"]
+            if path == API_PREFIX or path.startswith(API_PREFIX + "/"):
+                scope["path"] = path[len(API_PREFIX):] or "/"
+                raw = scope.get("raw_path") or b""
+                if raw.startswith(API_PREFIX.encode()):
+                    scope["raw_path"] = raw[len(API_PREFIX):] or b"/"
+        await self.app(scope, receive, send)
+
+
 class PublicGate:
     """Outermost middleware. The app has no login, so any other request reaches only the webhook,
     unless an access code is configured for public hosting and the request carries it.

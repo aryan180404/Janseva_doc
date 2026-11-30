@@ -40,3 +40,50 @@ def test_listings_stay_private_even_with_the_code(public, path):
 def test_without_a_long_code_nothing_is_public(make_api, tmp_path, code):
     client = make_api(Settings(data_dir=tmp_path / "d", access_code=code)).client
     assert client.get("/services", headers={**HOST, "x-access-code": code}).status_code == 404
+
+FORWARDED = {**HOST, "x-forwarded-for": "203.0.113.9"}
+
+
+@pytest.mark.parametrize("path", ["/applications", "/applications/", "/docs", "/openapi.json", "/redoc"])
+def test_the_api_prefix_does_not_open_private_listings(public, path):
+    assert public.get("/api" + path, headers={**FORWARDED, "x-access-code": CODE}).status_code == 404
+
+
+def test_the_api_prefix_is_the_same_service(public):
+    assert public.get("/api/health", headers=FORWARDED).status_code == 200
+    assert public.get("/api/services", headers=FORWARDED).status_code == 401
+    coded = {**FORWARDED, "x-access-code": CODE}
+    assert public.get("/api/services", headers=coded).json() == public.get("/services", headers=coded).json()
+    assert public.get("/apiservices", headers=coded).status_code == 404
+
+
+def test_upload_limit_and_webhook_rules_apply_under_the_prefix(public):
+    coded = {**FORWARDED, "x-access-code": CODE}
+    big = b"x" * (300 * 1024)  # over the default limit, under the upload limit
+    assert public.post("/api/ai/next-question", content=big, headers=coded).status_code == 413
+    assert public.post("/api/documents/upload", content=big, headers=coded).status_code == 422
+
+
+def test_a_serverless_host_needs_supabase_and_never_caches(tmp_path):
+    from app.stores import StoreError, build_store
+    from app.workspace import Workspace
+
+    with pytest.raises(StoreError):
+        build_store(Settings(data_dir=tmp_path, serverless=True))
+
+    class Remote:
+        name = "supabase"
+
+    remote = Remote()
+    assert Workspace(lambda: remote, cache=False).store is remote
+    assert Workspace(lambda: remote).store is not remote
+
+
+def test_vercel_is_recognised(monkeypatch, tmp_path):
+    from app.config import load_settings
+
+    monkeypatch.setenv("VERCEL", "1")
+    settings = load_settings(tmp_path / "none.env")
+    assert settings.serverless and settings.data_dir.parts[-2:] == ("tmp", "janseva")
+    monkeypatch.delenv("VERCEL")
+    assert not load_settings(tmp_path / "none.env").serverless

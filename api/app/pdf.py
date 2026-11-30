@@ -37,6 +37,7 @@ FONT_CANDIDATES = (
     "/usr/share/fonts/truetype/lohit-devanagari/Lohit-Devanagari.ttf",
     "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
     "/Library/Fonts/Arial Unicode.ttf",
+    str(Path(__file__).parent / "fonts" / "NotoSansDevanagari.ttf"),  # bundled, for hosts without fonts
 )
 _INDIC = re.compile("[\u0900-\u0dff\ua8e0-\ua8ff]")
 _LOCK = threading.Lock()  # ReportLab's font registry and shaping caches are global

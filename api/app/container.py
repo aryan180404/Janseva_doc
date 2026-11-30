@@ -30,7 +30,9 @@ class Container:
         self.settings = settings
         self.storage = store.name if store else storage_name(settings)
         # The store is built on first use, so a misconfiguration is reported per request.
-        self.workspace = Workspace((lambda: store) if store else (lambda: build_store(settings)))
+        self.workspace = Workspace(
+            (lambda: store) if store else (lambda: build_store(settings)), cache=not settings.serverless
+        )
         self.extractor = extractor or build_extractor(settings)
         self.reader = build_reader(settings) if reader is _BUILD else reader
         self.voice = voice or Voice(settings)

@@ -16,4 +16,6 @@ def storage_name(settings: Settings) -> str:
 def build_store(settings: Settings) -> Store:
     if settings.use_supabase:
         return SupabaseStore(settings.supabase_url, settings.supabase_key)
+    if settings.serverless:
+        raise StoreError("SUPABASE_URL and SUPABASE_SECRET_KEY are needed here; local files would be lost")
     return LocalStore(settings.data_dir)

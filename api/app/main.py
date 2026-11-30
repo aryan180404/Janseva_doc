@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 
 from .config import Settings, load_settings
 from .container import Container
-from .guard import Guard, PublicGate, install_log_hygiene
+from .guard import Guard, PublicGate, StripPrefix, install_log_hygiene
 from .pdf import PdfError
 from .routes import applications, documents, meta, voice, whatsapp
 from .stores import StoreError
@@ -60,7 +60,8 @@ def create_app(settings: Settings | None = None, **replacements) -> FastAPI:
         allow_headers=["*"],
         expose_headers=["Content-Disposition"],
     )
-    app.add_middleware(PublicGate, access_code=settings.access_code, origins=tuple(origins))  # added last so it runs first, before CORS answers preflights
+    app.add_middleware(PublicGate, access_code=settings.access_code, origins=tuple(origins))  # outside CORS, which answers preflights
+    app.add_middleware(StripPrefix)  # added last, so it runs first
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(StoreError, _store_error)
     app.add_exception_handler(PdfError, _pdf_error)

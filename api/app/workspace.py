@@ -120,8 +120,9 @@ class Application:
 
 
 class Workspace:
-    def __init__(self, store_factory):
+    def __init__(self, store_factory, cache: bool = True):
         self._store_factory = store_factory
+        self._cache = cache  # off when several processes write: another one's changes would be missed
         self._store: Store | None = None
         self._guard = threading.Lock()
         self._locks: dict[str, threading.Lock] = {}
@@ -132,7 +133,7 @@ class Workspace:
         with self._guard:
             if self._store is None:
                 store = self._store_factory()
-                self._store = CachedStore(store) if store.name == "supabase" else store
+                self._store = CachedStore(store) if self._cache and store.name == "supabase" else store
             return self._store
 
     @contextmanager

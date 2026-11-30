@@ -12,6 +12,9 @@ import type {
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
+/** Hosted on Vercel: the backend is under /api on this same address. */
+export const SAME_ORIGIN = API_URL.startsWith("/");
+
 const CODE_KEY = "janseva.access-code";
 
 /** Public hosting asks for a code. A shared link can carry it after "#code=", which is never sent to any server. */

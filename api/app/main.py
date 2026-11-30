@@ -60,7 +60,7 @@ def create_app(settings: Settings | None = None, **replacements) -> FastAPI:
         allow_headers=["*"],
         expose_headers=["Content-Disposition"],
     )
-    app.add_middleware(PublicGate, access_code=settings.access_code, origins=tuple(origins))  # outside CORS, which answers preflights
+    app.add_middleware(PublicGate, public=settings.public)  # outside CORS, which answers preflights
     app.add_middleware(StripPrefix)  # added last, so it runs first
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(StoreError, _store_error)

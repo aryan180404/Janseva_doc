@@ -69,17 +69,18 @@ npm --prefix web run dev
 Vercel itself.
 
 1. Add New > Project > this repository. **Root Directory**: the repository itself, not `web`.
-2. Environment variables: `ACCESS_CODE` (make one up, 12 characters or more), `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
+2. Environment variables: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
    `GROQ_API_KEY`, `GROQ_MODEL`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_TTS_MODEL`,
    `ELEVENLABS_STT_MODEL`. Do not set `NEXT_PUBLIC_API_URL`.
-3. Deploy, then share `https://....vercel.app/#code=YOUR_ACCESS_CODE`. Without the code the backend refuses everyone.
+3. Deploy and share the address.
 
-Anyone with that link can use your paid keys, so share it only for a demo and change `ACCESS_CODE` afterwards.
+**Anyone who finds the address can use your paid Groq and ElevenLabs keys and your Supabase storage.** Set spending limits,
+and pause the Vercel project after a demo. The list of all applications stays closed.
 
 Limits there: Supabase is required; files other than photos must be under 4 MB; the PDF needs a Devanagari font at
 `api/app/fonts/NotoSansDevanagari.ttf` (not added yet). Vercel may run several copies of the backend, and each only
 guards against its own overlapping changes, so two changes to one application at the same moment can lose one.
-`render.yaml` is an alternative for the backend, as one always-on server.
+`render.yaml` is an alternative for the backend, as one always-on server (set `PUBLIC_API` to `true`).
 
 ## Keys: `api/.env`
 
@@ -116,7 +117,7 @@ npm --prefix web run typecheck
 
 ## Before real use
 
-- There is **no login**, only one shared access code for public demos. Do not collect real people's details.
+- There is **no login**: anyone with the site's address can use it. Do not collect real people's details.
 - Use made-up details: audio, answers and documents go to ElevenLabs and Groq.
 - Hindi and Marathi wording needs a native speaker's check.
 - The WhatsApp code has received a message but has not completed a full exchange.

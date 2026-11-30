@@ -1,7 +1,6 @@
 """Request guards and log hygiene: no public access beyond the webhook, no secrets in logs."""
 from __future__ import annotations
 
-import hmac
 import logging
 import re
 import traceback
@@ -58,7 +57,6 @@ def _is_local(headers) -> bool:
     return not any(name in _FORWARDING_HEADERS for name, _ in headers)
 
 
-MIN_CODE = 12
 # Never public: these list or describe everything.
 _PRIVATE = ("/applications", "/docs", "/redoc", "/openapi.json")
 
@@ -85,18 +83,16 @@ class StripPrefix:
 
 
 class PublicGate:
-    """Outermost middleware. The app has no login, so any other request reaches only the webhook,
-    unless an access code is configured for public hosting and the request carries it.
+    """The app has no login, so a request from outside reaches only the webhook, unless hosting it for
+    everyone was chosen. The private listings stay closed even then.
 
     The Host header alone is not enough: some tunnels rewrite it to localhost, hence the check
     for forwarding headers. The webhook still checks its own secret.
     """
 
-    def __init__(self, app, access_code: str = "", origins: tuple[str, ...] = ()):
+    def __init__(self, app, public: bool = False):
         self.app = app
-        # A short code could be guessed, so it opens nothing.
-        self._code = access_code.encode() if len(access_code) >= MIN_CODE else b""
-        self._origins = {origin.encode() for origin in origins}
+        self._public = public
 
     async def __call__(self, scope, receive, send):
         if scope["type"] == "lifespan" or _is_local(scope["headers"]):
@@ -106,15 +102,8 @@ class PublicGate:
         if scope["method"] == "POST" and scope["path"] == WEBHOOK_PATH:
             return await self.app(scope, receive, send)
         path = scope["path"].rstrip("/") or "/"
-        if self._code and not path.startswith(_PRIVATE):
-            headers = dict(scope["headers"])
-            if scope["method"] == "OPTIONS" or (scope["method"] == "GET" and path == "/health"):
-                return await self.app(scope, receive, send)
-            if hmac.compare_digest(headers.get(b"x-access-code", b""), self._code):
-                return await self.app(scope, receive, send)
-            origin = headers.get(b"origin", b"")
-            allow = {"Access-Control-Allow-Origin": origin.decode("latin-1"), "Vary": "Origin"} if origin in self._origins else {}
-            return await JSONResponse({"detail": "An access code is needed"}, 401, headers=allow)(scope, receive, send)
+        if self._public and not path.startswith(_PRIVATE):
+            return await self.app(scope, receive, send)
         await JSONResponse({"detail": "Not Found"}, 404)(scope, receive, send)
 
 

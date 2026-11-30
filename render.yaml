@@ -9,8 +9,8 @@ services:
     dockerContext: ./api
     healthCheckPath: /health
     envVars:
-      - key: ACCESS_CODE
-        generateValue: true
+      - key: PUBLIC_API
+        sync: false
       - key: WEB_ORIGINS
         sync: false
       - key: GROQ_API_KEY

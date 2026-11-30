@@ -298,7 +298,6 @@ function DocumentSlot({
   const imageId = stored?.mime_type.startsWith("image/") ? stored.id : null;
   const [picture, setPicture] = useState<string | null>(null);
 
-  // Fetched rather than linked, so a public site can send its access code.
   useEffect(() => {
     if (!imageId) return;
     let url: string | null = null;

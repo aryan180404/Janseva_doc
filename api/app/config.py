@@ -32,8 +32,8 @@ class Settings:
     wati_api_endpoint: str = field(default="", repr=False)
     wati_api_token: str = field(default="", repr=False)
     wati_webhook_secret: str = field(default="", repr=False)
-    # Public hosting: without a long code, only this computer can use the API.
-    access_code: str = field(default="", repr=False)
+    # Open to everyone. Otherwise only this computer can use the API, even through a tunnel.
+    public: bool = False
     web_origins: tuple[str, ...] = ()
     data_dir: Path = API_DIR / "data"
     # Vercel: several short-lived copies of the backend, and only /tmp can be written to.
@@ -78,7 +78,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         # The WATI dashboard shows the token with a "Bearer " prefix; accept either form.
         wati_api_token=get("WATI_API_TOKEN").removeprefix("Bearer ").strip(),
         wati_webhook_secret=get("WATI_WEBHOOK_SECRET"),
-        access_code=get("ACCESS_CODE"),
+        public=bool(get("VERCEL")) or get("PUBLIC_API").lower() in ("1", "true", "yes", "on"),
         web_origins=tuple(o.strip().rstrip("/") for o in get("WEB_ORIGINS").split(",") if o.strip()),
         data_dir=Path("/tmp/janseva") if get("VERCEL") else API_DIR / "data",
         serverless=bool(get("VERCEL")),

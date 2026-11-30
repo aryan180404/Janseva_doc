@@ -1,0 +1,105 @@
+# JanSeva AI
+
+JanSeva helps people in India prepare an **income certificate, domicile certificate or ration card** application by
+talking, in **English, Hindi or Marathi**.
+
+> **This is meant to be integrated on a real phone call.** The caller dials a number, JanSeva asks what they need, and
+> a message with a link opens the form that fills in while they talk. This project has no phone line yet, so the
+> website stands in for the caller's own phone: the call, the messages and the form are all acted out on screen. The
+> conversation is driven by one endpoint (`POST /ai/next-question`) and plain audio in and out, so a telephony
+> provider can take the place of the browser.
+
+## What happens
+
+1. **Call**: JanSeva asks for the language in all three languages, then the form. The caller can cut in at any time.
+2. **Message**: a message arrives with a link to the form.
+3. **Form**: the call carries on while each answer is written in. Answers can also be typed, and corrected by voice
+   ("my name is Asha, not Usha", "five members instead of four", "go back").
+4. **Documents**: a proof of residence and a photograph, at any point. Differences from what was said are shown and
+   must be settled before submitting.
+5. **Submit**: the form is marked submitted, and a message gives the visit instruction and the PDF.
+
+Submission is **simulated**. Nothing is sent to a government office, requirements are drafts that have not been checked
+against official rules, and the office in the visit message is a placeholder.
+
+## Run with Docker
+
+Copy the settings file and fill in what you have (everything is optional):
+
+```powershell
+Copy-Item api\.env.example api\.env
+```
+
+```powershell
+docker compose up --build
+```
+
+Open http://localhost:3000 in Chrome or Edge and allow the microphone. Browsers allow the microphone only on
+`localhost` or a secure `https` address.
+
+## Run without Docker
+
+Needs Python 3.14 with [uv](https://docs.astral.sh/uv/), and Node 22 or newer.
+
+```powershell
+uv venv api\.venv
+```
+
+```powershell
+uv pip install --python api\.venv -r api\requirements.txt
+```
+
+```powershell
+npm --prefix web ci
+```
+
+Then, in two windows:
+
+```powershell
+api\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir api --host 127.0.0.1 --port 8000
+```
+
+```powershell
+npm --prefix web run dev
+```
+
+## Keys: `api/.env`
+
+Never commit this file; `.gitignore` already leaves it out. Restart the backend after editing.
+
+| To get | Fill in |
+|---|---|
+| Understanding answers and reading documents (Groq) | `GROQ_API_KEY` |
+| Natural voice and speech-to-text (ElevenLabs) | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` |
+| Storage in Supabase | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, after running `supabase/migrations/0001_init.sql` |
+| WhatsApp through WATI (optional) | `WATI_API_ENDPOINT`, `WATI_API_TOKEN`, `WATI_WEBHOOK_SECRET` |
+
+Without keys it still runs: built-in rules, local files and the browser's own voice.
+
+## Layout
+
+| Folder | What |
+|---|---|
+| `api/` | FastAPI backend: conversation, corrections, documents, PDF, speech |
+| `web/` | Next.js site: the phone call, messages and live form |
+| `supabase/` | Database migration |
+| `speech/` | Optional local speech models (Vaani, IndicF5), not needed |
+| `docs/` | `BRIEF.md` (brief and decisions), `API.md` (contract) |
+
+## Tests
+
+```powershell
+Push-Location api; .\.venv\Scripts\python.exe -m pytest -q; Pop-Location
+```
+
+```powershell
+npm --prefix web run typecheck
+```
+
+## Before real use
+
+- There is **no login**, and the API can list every application. Keep it on your own computer.
+- Use made-up details: audio, answers and documents go to ElevenLabs and Groq.
+- Hindi and Marathi wording needs a native speaker's check.
+- The WhatsApp code has received a message but has not completed a full exchange.
+- The Docker setup was written on a computer without Docker, so it has not been run yet.

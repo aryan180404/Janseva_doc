@@ -1,0 +1,11 @@
+.venv/
+.venv-test/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+# Downloaded model weights and reference clips are never committed.
+models/
+voices/
+# Recordings and synthesized speech may contain personal data.
+*.wav

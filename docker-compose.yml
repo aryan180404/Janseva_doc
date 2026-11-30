@@ -1,0 +1,24 @@
+# docker compose up --build   then open http://localhost:3000
+# Ports are bound to this computer only: the app has no login yet.
+services:
+  api:
+    build: ./api
+    env_file:
+      - path: ./api/.env
+        required: false
+    environment:
+      PDF_FONT_PATH: /usr/share/fonts/truetype/lohit-devanagari/Lohit-Devanagari.ttf
+    volumes:
+      - janseva-data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  janseva-data:

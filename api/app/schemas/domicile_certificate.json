@@ -1,0 +1,71 @@
+{
+  "id": "domicile_certificate",
+  "name": {"en": "Domicile Certificate", "hi": "Domicile Certificate", "mr": "Domicile Certificate"},
+  "requirements_verified": false,
+  "sections": [
+    {"id": "applicant", "label": {"en": "Applicant details", "hi": "आवेदक का विवरण", "mr": "अर्जदाराचा तपशील"}},
+    {"id": "address", "label": {"en": "Address", "hi": "पता", "mr": "पत्ता"}},
+    {"id": "residence", "label": {"en": "Residence details", "hi": "निवास का विवरण", "mr": "वास्तव्याचा तपशील"}}
+  ],
+  "fields": [
+    {
+      "id": "full_name", "section": "applicant", "type": "text", "required": true,
+      "label": {"en": "Full name", "hi": "पूरा नाम", "mr": "पूर्ण नाव"},
+      "question": {"en": "What is your full name?", "hi": "आपका पूरा नाम क्या है?", "mr": "तुमचे पूर्ण नाव काय आहे?"}
+    },
+    {
+      "id": "guardian_name", "section": "applicant", "type": "text", "required": true,
+      "label": {"en": "Father's or husband's name", "hi": "पिता या पति का नाम", "mr": "वडिलांचे किंवा पतीचे नाव"},
+      "question": {"en": "What is your father's or husband's name?", "hi": "आपके पिता या पति का नाम क्या है?", "mr": "तुमच्या वडिलांचे किंवा पतीचे नाव काय आहे?"}
+    },
+    {
+      "id": "date_of_birth", "section": "applicant", "type": "date", "required": true,
+      "label": {"en": "Date of birth", "hi": "जन्म तिथि", "mr": "जन्मतारीख"},
+      "question": {"en": "What is your date of birth?", "hi": "आपकी जन्म तिथि क्या है?", "mr": "तुमची जन्मतारीख काय आहे?"}
+    },
+    {
+      "id": "place_of_birth", "section": "applicant", "type": "text", "required": true,
+      "label": {"en": "Place of birth", "hi": "जन्म स्थान", "mr": "जन्म ठिकाण"},
+      "question": {"en": "Where were you born?", "hi": "आपका जन्म कहाँ हुआ था?", "mr": "तुमचा जन्म कुठे झाला?"}
+    },
+    {
+      "id": "mobile", "section": "applicant", "type": "phone", "required": true,
+      "label": {"en": "Mobile number", "hi": "मोबाइल नंबर", "mr": "मोबाईल क्रमांक"},
+      "question": {"en": "What is your 10-digit mobile number?", "hi": "आपका 10 अंकों का मोबाइल नंबर क्या है?", "mr": "तुमचा 10 अंकी मोबाईल क्रमांक काय आहे?"}
+    },
+    {
+      "id": "address", "section": "address", "type": "textarea", "required": true,
+      "label": {"en": "Current address", "hi": "वर्तमान पता", "mr": "सध्याचा पत्ता"},
+      "question": {"en": "Where do you live now? Please tell me your address.", "hi": "आप अभी कहाँ रहते हैं? कृपया अपना पता बताइए।", "mr": "तुम्ही सध्या कुठे राहता? कृपया तुमचा पत्ता सांगा."}
+    },
+    {
+      "id": "district", "section": "address", "type": "text", "required": true,
+      "label": {"en": "District", "hi": "ज़िला", "mr": "जिल्हा"},
+      "question": {"en": "Which district do you live in?", "hi": "आप किस ज़िले में रहते हैं?", "mr": "तुम्ही कोणत्या जिल्ह्यात राहता?"}
+    },
+    {
+      "id": "pincode", "section": "address", "type": "pincode", "required": true,
+      "label": {"en": "PIN code", "hi": "पिन कोड", "mr": "पिन कोड"},
+      "question": {"en": "What is the 6-digit PIN code of your area?", "hi": "आपके इलाके का 6 अंकों का पिन कोड क्या है?", "mr": "तुमच्या भागाचा 6 अंकी पिन कोड काय आहे?"}
+    },
+    {
+      "id": "years_of_residence", "section": "residence", "type": "number", "required": true,
+      "label": {"en": "Years of residence", "hi": "निवास के वर्ष", "mr": "वास्तव्याची वर्षे"},
+      "question": {"en": "For how many years have you lived in this state?", "hi": "आप इस राज्य में कितने वर्षों से रह रहे हैं?", "mr": "तुम्ही या राज्यात किती वर्षांपासून राहत आहात?"}
+    },
+    {
+      "id": "previous_address", "section": "residence", "type": "textarea", "required": false,
+      "label": {"en": "Previous address", "hi": "पिछला पता", "mr": "आधीचा पत्ता"},
+      "question": {"en": "Where did you live before this?", "hi": "इससे पहले आप कहाँ रहते थे?", "mr": "याआधी तुम्ही कुठे राहत होता?"}
+    },
+    {
+      "id": "purpose", "section": "residence", "type": "textarea", "required": false,
+      "label": {"en": "Purpose of the certificate", "hi": "प्रमाणपत्र का उद्देश्य", "mr": "प्रमाणपत्राचा उद्देश"},
+      "question": {"en": "What do you need this certificate for?", "hi": "आपको यह प्रमाणपत्र किस काम के लिए चाहिए?", "mr": "तुम्हाला हे प्रमाणपत्र कोणत्या कामासाठी हवे आहे?"}
+    }
+  ],
+  "documents": [
+    {"id": "residence_proof", "label": {"en": "Proof of residence", "hi": "निवास का प्रमाण", "mr": "रहिवासाचा पुरावा"}, "required": true},
+    {"id": "photograph", "label": {"en": "Photograph", "hi": "फ़ोटो", "mr": "छायाचित्र"}, "required": true}
+  ]
+}

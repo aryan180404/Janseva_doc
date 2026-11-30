@@ -1,0 +1,1 @@
+"""JanSeva AI prototype backend."""

@@ -1,0 +1,43 @@
+# Secrets: keys never go to GitHub
+.env
+.env.*
+!.env.example
+*.env
+*-key.env
+
+# Python
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node and Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Citizen data, uploads, databases and generated files
+api/data/
+*.db
+*.sqlite
+*.pdf
+shots/
+
+# Speech models and downloaded tools
+speech/models/
+tools/
+
+# Local assistant and editor files
+.claude/
+.impeccable/
+graphify-out/
+.graphify*
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,56 @@
+{
+  "id": "ration_card",
+  "name": {"en": "Ration Card", "hi": "Ration Card", "mr": "Ration Card"},
+  "requirements_verified": false,
+  "sections": [
+    {"id": "applicant", "label": {"en": "Head of family", "hi": "परिवार के मुखिया", "mr": "कुटुंब प्रमुख"}},
+    {"id": "address", "label": {"en": "Address", "hi": "पता", "mr": "पत्ता"}},
+    {"id": "family", "label": {"en": "Family details", "hi": "परिवार का विवरण", "mr": "कुटुंबाचा तपशील"}}
+  ],
+  "fields": [
+    {
+      "id": "full_name", "section": "applicant", "type": "text", "required": true,
+      "label": {"en": "Head of family's full name", "hi": "मुखिया का पूरा नाम", "mr": "कुटुंब प्रमुखाचे पूर्ण नाव"},
+      "question": {"en": "What is the full name of the head of your family?", "hi": "आपके परिवार के मुखिया का पूरा नाम क्या है?", "mr": "तुमच्या कुटुंब प्रमुखाचे पूर्ण नाव काय आहे?"}
+    },
+    {
+      "id": "date_of_birth", "section": "applicant", "type": "date", "required": true,
+      "label": {"en": "Head of family's date of birth", "hi": "मुखिया की जन्म तिथि", "mr": "कुटुंब प्रमुखाची जन्मतारीख"},
+      "question": {"en": "What is the date of birth of the head of the family?", "hi": "परिवार के मुखिया की जन्म तिथि क्या है?", "mr": "कुटुंब प्रमुखाची जन्मतारीख काय आहे?"}
+    },
+    {
+      "id": "address", "section": "address", "type": "textarea", "required": true,
+      "label": {"en": "Current address", "hi": "वर्तमान पता", "mr": "सध्याचा पत्ता"},
+      "question": {"en": "Where do you live now? Please tell me your address.", "hi": "आप अभी कहाँ रहते हैं? कृपया अपना पता बताइए।", "mr": "तुम्ही सध्या कुठे राहता? कृपया तुमचा पत्ता सांगा."}
+    },
+    {
+      "id": "pincode", "section": "address", "type": "pincode", "required": true,
+      "label": {"en": "PIN code", "hi": "पिन कोड", "mr": "पिन कोड"},
+      "question": {"en": "What is the 6-digit PIN code of your area?", "hi": "आपके इलाके का 6 अंकों का पिन कोड क्या है?", "mr": "तुमच्या भागाचा 6 अंकी पिन कोड काय आहे?"}
+    },
+    {
+      "id": "mobile", "section": "applicant", "type": "phone", "required": true,
+      "label": {"en": "Mobile number", "hi": "मोबाइल नंबर", "mr": "मोबाईल क्रमांक"},
+      "question": {"en": "What is your 10-digit mobile number?", "hi": "आपका 10 अंकों का मोबाइल नंबर क्या है?", "mr": "तुमचा 10 अंकी मोबाईल क्रमांक काय आहे?"}
+    },
+    {
+      "id": "annual_family_income", "section": "family", "type": "number", "required": true,
+      "label": {"en": "Annual family income (₹)", "hi": "परिवार की वार्षिक आय (₹)", "mr": "कुटुंबाचे वार्षिक उत्पन्न (₹)"},
+      "question": {"en": "What is your family's total income in one year, in rupees?", "hi": "आपके पूरे परिवार की सालाना आय कितने रुपये है?", "mr": "तुमच्या संपूर्ण कुटुंबाचे वार्षिक उत्पन्न किती रुपये आहे?"}
+    },
+    {
+      "id": "family_members_count", "section": "family", "type": "number", "required": true,
+      "label": {"en": "Number of family members", "hi": "परिवार के सदस्यों की संख्या", "mr": "कुटुंबातील सदस्यांची संख्या"},
+      "question": {"en": "How many members are there in your family?", "hi": "आपके परिवार में कितने सदस्य हैं?", "mr": "तुमच्या कुटुंबात किती सदस्य आहेत?"}
+    },
+    {
+      "id": "family_member_names", "section": "family", "type": "textarea", "required": true,
+      "label": {"en": "Names of family members", "hi": "परिवार के सदस्यों के नाम", "mr": "कुटुंबातील सदस्यांची नावे"},
+      "question": {"en": "Please tell me the names of all your family members.", "hi": "कृपया परिवार के सभी सदस्यों के नाम बताइए।", "mr": "कृपया कुटुंबातील सर्व सदस्यांची नावे सांगा."}
+    }
+  ],
+  "documents": [
+    {"id": "residence_proof", "label": {"en": "Proof of residence", "hi": "निवास का प्रमाण", "mr": "रहिवासाचा पुरावा"}, "required": true},
+    {"id": "photograph", "label": {"en": "Photograph", "hi": "फ़ोटो", "mr": "छायाचित्र"}, "required": true}
+  ]
+}

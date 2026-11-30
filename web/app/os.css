@@ -286,6 +286,9 @@
 .jv .jv-primary:hover:not(:disabled) { background: var(--blue-hover); }
 .jv .jv-primary:active:not(:disabled) { transform: scale(0.98); }
 .jv .jv-primary:disabled { background: #dedee3; color: #6a6a70; }
+.jv-code { width: min(24rem, calc(100% - 32px)); margin: 24vh auto 0; display: grid; gap: 12px; }
+.jv-code h1 { font-size: 1.75rem; font-weight: 600; }
+.jv-code input { height: 48px; border: 1px solid #a9a9b0; border-radius: 10px; padding: 0 14px; font: inherit; }
 .jv-loading { width: min(28rem, calc(100% - 32px)); margin: 22vh auto 0; padding: 36px; display: grid; justify-items: center; gap: 16px; text-align: center; }
 .jv[data-scene="submitted"] .jv-dash { filter: blur(8px); pointer-events: none; }
 .jv-done { width: min(22rem, 100%); border-radius: 20px; background: #fff; padding: 36px 28px; text-align: center; box-shadow: 0 30px 80px -10px rgb(0 0 0 / 0.55); animation: os-rise 0.5s var(--ease) both; }

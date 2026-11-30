@@ -63,6 +63,21 @@ api\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir api --host 127.0.
 npm --prefix web run dev
 ```
 
+## Put it online: Vercel (site) and Render (backend)
+
+The backend needs an always-on server, so it goes on Render and only the site goes on Vercel.
+
+1. **Render**: New > Blueprint > this repository (`render.yaml`). Fill in the keys it asks for. For `WEB_ORIGINS` use a
+   placeholder for now. Render creates a long `ACCESS_CODE`; copy it from the service's Environment page.
+2. **Vercel**: Add New > Project > this repository, **Root Directory** `web`. Add the environment variable
+   `NEXT_PUBLIC_API_URL` with the Render address (`https://....onrender.com`, no slash at the end). Deploy.
+3. **Render**: set `WEB_ORIGINS` to the Vercel address (`https://....vercel.app`, no slash at the end).
+4. Share `https://....vercel.app/#code=YOUR_ACCESS_CODE`. Without the code the backend refuses everyone.
+
+Anyone with that link can use your paid keys, so share it only for a demo and change `ACCESS_CODE` afterwards. Render's
+free plan sleeps after about 15 minutes idle; open the site a minute or two before a demo. Use Supabase, because files on
+Render are lost when it restarts.
+
 ## Keys: `api/.env`
 
 Never commit this file; `.gitignore` already leaves it out. Restart the backend after editing.
@@ -98,7 +113,7 @@ npm --prefix web run typecheck
 
 ## Before real use
 
-- There is **no login**, and the API can list every application. Keep it on your own computer.
+- There is **no login**, only one shared access code for public demos. Do not collect real people's details.
 - Use made-up details: audio, answers and documents go to ElevenLabs and Groq.
 - Hindi and Marathi wording needs a native speaker's check.
 - The WhatsApp code has received a message but has not completed a full exchange.

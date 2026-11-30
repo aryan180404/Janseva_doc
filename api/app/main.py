@@ -49,16 +49,18 @@ def create_app(settings: Settings | None = None, **replacements) -> FastAPI:
     """``replacements`` are Container arguments (store, extractor, reader, voice, wati)."""
     install_log_hygiene()
     app = FastAPI(title="JanSeva AI prototype", version="0.3", lifespan=_lifespan)
-    app.state.container = Container(settings or load_settings(), **replacements)
+    settings = settings or load_settings()
+    origins = [*ORIGINS, *settings.web_origins]
+    app.state.container = Container(settings, **replacements)
     app.add_middleware(Guard)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=ORIGINS,
+        allow_origins=origins,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["*"],
         expose_headers=["Content-Disposition"],
     )
-    app.add_middleware(PublicGate)  # added last so it runs first, before CORS answers preflights
+    app.add_middleware(PublicGate, access_code=settings.access_code, origins=tuple(origins))  # added last so it runs first, before CORS answers preflights
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(StoreError, _store_error)
     app.add_exception_handler(PdfError, _pdf_error)

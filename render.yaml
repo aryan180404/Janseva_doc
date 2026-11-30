@@ -1,0 +1,31 @@
+# Backend on Render: New > Blueprint > this repository. Render asks for each key marked sync: false.
+services:
+  - type: web
+    name: janseva-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    healthCheckPath: /health
+    envVars:
+      - key: ACCESS_CODE
+        generateValue: true
+      - key: WEB_ORIGINS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: qwen/qwen3.8-27b
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_VOICE_ID
+        sync: false
+      - key: ELEVENLABS_TTS_MODEL
+        value: eleven_v4_turbo
+      - key: ELEVENLABS_STT_MODEL
+        value: scribe_v3
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false

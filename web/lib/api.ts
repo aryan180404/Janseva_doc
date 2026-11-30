@@ -12,6 +12,33 @@ import type {
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
+const CODE_KEY = "janseva.access-code";
+
+/** Public hosting asks for a code. A shared link can carry it after "#code=", which is never sent to any server. */
+export function accessCode(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const shared = /^#code=(.+)$/.exec(window.location.hash)?.[1];
+    if (shared) {
+      window.localStorage.setItem(CODE_KEY, decodeURIComponent(shared));
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    return window.localStorage.getItem(CODE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function setAccessCode(code: string): void {
+  try {
+    window.localStorage.setItem(CODE_KEY, code);
+  } catch {
+    // Private windows: the code is asked for again next time.
+  }
+}
+
+export const LOCKED_EVENT = "janseva-locked";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -29,12 +56,15 @@ export function errorMessage(error: unknown): string {
 async function send(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(API_URL + path, { cache: "no-store", ...init });
+    const code = accessCode();
+    const headers = code ? { ...(init?.headers as Record<string, string>), "X-Access-Code": code } : init?.headers;
+    response = await fetch(API_URL + path, { cache: "no-store", ...init, headers });
   } catch (error) {
     // A request the caller cancelled is not a connection problem.
     if (init?.signal?.aborted) throw error;
     throw new ApiError(0, `Cannot reach the API at ${API_URL}. Check that the backend is running.`);
   }
+  if (response.status === 401) window.dispatchEvent(new Event(LOCKED_EVENT));
   if (!response.ok) {
     let detail = `Request failed (${response.status}).`;
     try {
@@ -111,6 +141,9 @@ export const api = {
       undefined,
       "DELETE",
     ),
+
+  documentFile: async (applicationId: string, documentId: string) =>
+    (await send(`/documents/${enc(documentId)}/file?application_id=${enc(applicationId)}`)).blob(),
 
   documentFileUrl: (applicationId: string, documentId: string) =>
     `${API_URL}/documents/${enc(documentId)}/file?application_id=${enc(applicationId)}`,

@@ -295,6 +295,28 @@ function DocumentSlot({
   const [waiting, setWaiting] = useState(false);
   const working = waiting || busy === key;
   const photo = document.id === "photograph";
+  const imageId = stored?.mime_type.startsWith("image/") ? stored.id : null;
+  const [picture, setPicture] = useState<string | null>(null);
+
+  // Fetched rather than linked, so a public site can send its access code.
+  useEffect(() => {
+    if (!imageId) return;
+    let url: string | null = null;
+    let gone = false;
+    api.documentFile(application.id, imageId).then(
+      (blob) => {
+        if (gone) return;
+        url = URL.createObjectURL(blob);
+        setPicture(url);
+      },
+      () => {},
+    );
+    return () => {
+      gone = true;
+      setPicture(null);
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [application.id, imageId]);
 
   useEffect(() => {
     // Samples are a convenience: without them, uploading still works.
@@ -327,7 +349,7 @@ function DocumentSlot({
       <span className="jv-slot-picture">
         {stored && stored.mime_type.startsWith("image/") ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={api.documentFileUrl(application.id, stored.id)} alt="" />
+          <img src={picture ?? undefined} alt="" hidden={!picture} />
         ) : (
           <Icon name={stored ? "check" : photo ? "person" : "file"} size={30} />
         )}

@@ -237,8 +237,8 @@ WhatsApp
   the document stays `needs_review`.
 
 ### D. Voice
-- GET  /voice/status      -> {"stt": {"engine": "vaani"|"groq-whisper"|null},
-                              "tts": {"engine": "indicf5"|null}}
+- GET  /voice/status      -> {"stt": {"engine": "vaani"|"groq-whisper"|"elevenlabs"|null, "model": str|null},
+                              "tts": {"engine": "indicf5"|"elevenlabs"|null, "model": str|null}}
 - POST /voice/transcribe  multipart: audio (16 kHz mono 16-bit WAV, max 30 s), language
                           -> {"text": str, "engine": str}; 503 if no engine (frontend uses browser speech)
 - POST /voice/speak       {text, language} -> audio/wav; 503 if unavailable (frontend uses speechSynthesis)

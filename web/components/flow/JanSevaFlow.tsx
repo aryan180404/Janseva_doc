@@ -11,7 +11,7 @@ import { useApplication, useServices } from "@/lib/useApplication";
 import { LANGUAGE_QUESTION } from "@/lib/voice/choose";
 import { useVoiceStatus } from "@/lib/voice/hooks";
 import { setMuted as muteMic } from "@/lib/voice/mic";
-import { prepare, setSpeaker as speakerOn, stopSpeaking } from "@/lib/voice/speak";
+import { prepare, setSpeaker as speakerOn, spokenParts, stopSpeaking } from "@/lib/voice/speak";
 import { useCall } from "@/lib/voice/useCall";
 import { useVoiceStart } from "@/lib/voice/useVoiceStart";
 import { CallCard, FloatingCall, type Activity } from "./CallCard";
@@ -113,6 +113,9 @@ export function JanSevaFlow() {
       if (signal.aborted) return;
       writeStored(LAST_APPLICATION_KEY, created.id);
       setApplicationId(created.id);
+      // Fetched during the closing line and the message, so the first question starts at once.
+      const first = created.conversation.findLast((m) => m.role === "assistant");
+      if (first && voice.tts) spokenParts(first.text).forEach((part) => prepare(part, language).catch(() => {}));
     },
     () => setScene("arrival"),
   );

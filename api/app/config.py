@@ -11,6 +11,9 @@ API_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 # Groq's vision docs (checked 2026-11) list this as a preview model with JSON mode.
 DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b"
+# The real-time voice, and one that speaks Marathi. The same models as render.yaml.
+DEFAULT_TTS_MODEL = "eleven_v4_turbo"
+DEFAULT_STT_MODEL = "scribe_v3"
 DEFAULT_SPEECH_URL = "http://127.0.0.1:8100"
 
 
@@ -27,8 +30,8 @@ class Settings:
     speech_url: str = DEFAULT_SPEECH_URL
     elevenlabs_api_key: str = field(default="", repr=False)
     elevenlabs_voice_id: str = ""
-    elevenlabs_tts_model: str = "eleven_v3"
-    elevenlabs_stt_model: str = "scribe_v2"
+    elevenlabs_tts_model: str = DEFAULT_TTS_MODEL
+    elevenlabs_stt_model: str = DEFAULT_STT_MODEL
     wati_api_endpoint: str = field(default="", repr=False)
     wati_api_token: str = field(default="", repr=False)
     wati_webhook_secret: str = field(default="", repr=False)
@@ -72,8 +75,8 @@ def load_settings(env_file: Path | None = None) -> Settings:
         speech_url=get("SPEECH_URL", DEFAULT_SPEECH_URL).rstrip("/"),
         elevenlabs_api_key=get("ELEVENLABS_API_KEY"),
         elevenlabs_voice_id=get("ELEVENLABS_VOICE_ID"),
-        elevenlabs_tts_model=get("ELEVENLABS_TTS_MODEL", "eleven_v3"),
-        elevenlabs_stt_model=get("ELEVENLABS_STT_MODEL", "scribe_v2"),
+        elevenlabs_tts_model=get("ELEVENLABS_TTS_MODEL", DEFAULT_TTS_MODEL),
+        elevenlabs_stt_model=get("ELEVENLABS_STT_MODEL", DEFAULT_STT_MODEL),
         wati_api_endpoint=get("WATI_API_ENDPOINT").rstrip("/"),
         # The WATI dashboard shows the token with a "Bearer " prefix; accept either form.
         wati_api_token=get("WATI_API_TOKEN").removeprefix("Bearer ").strip(),

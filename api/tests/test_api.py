@@ -18,6 +18,7 @@ def detail(response, status):
 def test_health_services_samples(api):
     assert api.client.get("/health").json() == {
         "ok": True, "storage": "local", "llm": {"provider": "rules", "model": None},
+        "vision": {"model": None},
         "whatsapp": {"configured": False},
     }
     assert [s["id"] for s in api.client.get("/services").json()] == [

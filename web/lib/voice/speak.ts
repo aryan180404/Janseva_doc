@@ -32,6 +32,9 @@ export function prepare(text: string, language: Language): Promise<Blob> {
   return audio;
 }
 
+/** One failure may be momentary. After this many in a row the browser's voice takes over for the call. */
+export const MAX_VOICE_FAILURES = 2;
+
 export type SpeakResult = { engine: string | null; stopped: boolean; serverUnavailable: boolean };
 
 let current: AbortController | null = null;

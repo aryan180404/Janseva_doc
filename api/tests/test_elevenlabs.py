@@ -22,7 +22,10 @@ def test_elevenlabs_is_used_for_speech_and_transcription():
 
     assert voice.speak("hello", "en") == b"ID3mp3"
     assert voice._eleven_stt(b"RIFF", "en") == "  Asha Patil "
-    assert voice.status() == {"stt": {"engine": "elevenlabs"}, "tts": {"engine": "elevenlabs"}}
+    assert voice.status() == {
+        "stt": {"engine": "elevenlabs", "model": "scribe_v3"},
+        "tts": {"engine": "elevenlabs", "model": "eleven_v4_turbo"},
+    }
     assert ("/v1/text-to-speech/v1", "k") in seen and ("/v1/speech-to-text", "k") in seen
 
 

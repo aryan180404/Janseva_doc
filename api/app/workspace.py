@@ -126,7 +126,7 @@ class Workspace:
         self._store: Store | None = None
         self._guard = threading.Lock()
         self._locks: dict[str, threading.Lock] = {}
-        self._pool = ThreadPoolExecutor(max_workers=4)
+        self._pool = ThreadPoolExecutor(max_workers=16)
 
     @property
     def store(self) -> Store:
@@ -145,9 +145,16 @@ class Workspace:
             yield
 
     def load(self, application_id: str) -> Application:
-        record = (
-            self.store.get_application(application_id) if APPLICATION_ID.fullmatch(application_id) else None
-        )
+        if not APPLICATION_ID.fullmatch(application_id):
+            raise HTTPException(404, "Application not found")
+        if self.store.name == "supabase":
+            # Two network trips: make them at the same time.
+            listing = self._pool.submit(self.store.list_documents, application_id)
+            record = self.store.get_application(application_id)
+            documents = listing.result() if record is not None else []
+        else:
+            record = self.store.get_application(application_id)
+            documents = self.store.list_documents(application_id) if record is not None else []
         if record is None:
             raise HTTPException(404, "Application not found")
         service = services.get_service(record["service_id"])
@@ -155,7 +162,7 @@ class Workspace:
             raise HTTPException(409, "This application uses a service that no longer exists")
         for spec in service["fields"]:
             record["state"]["fields"].setdefault(spec["id"], new_field())
-        return Application(record, self.store.list_documents(application_id), service)
+        return Application(record, documents, service)
 
     def create(self, service: dict, language: str) -> Application:
         at = now()

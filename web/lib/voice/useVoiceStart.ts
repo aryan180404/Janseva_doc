@@ -8,7 +8,7 @@ import { CLOSING_LINE, LANGUAGE_QUESTION, SERVICE_ORDER, SERVICE_QUESTION, match
 import { useVoiceStatus } from "./hooks";
 import { browserCanRecognise, canRecord, listen, type Listening } from "./listen";
 import { openMic, type Mic } from "./mic";
-import { prepare, speakAloud, stopSpeaking, waitForQuiet } from "./speak";
+import { MAX_VOICE_FAILURES, prepare, speakAloud, stopSpeaking, waitForQuiet } from "./speak";
 import { watchForInterruption } from "./useCall";
 
 export type StartPhase = "idle" | "starting" | "speaking" | "listening" | "transcribing" | "creating";
@@ -69,6 +69,7 @@ export function useVoiceStart(
     if (!current()) return;
     let serverStt = canRecord() ? engines.stt : null;
     let serverTts = engines.tts !== null;
+    let voiceFailures = 0;
     if (!serverStt && !browserCanRecognise()) {
       finish("There is no speech service and this browser cannot recognise speech.");
       return;
@@ -110,7 +111,8 @@ export function useVoiceStart(
             if (!started) watching?.playbackStarted();
             started = true;
           });
-          if (result.serverUnavailable) {
+          if (result.engine === "server" && !result.serverUnavailable) voiceFailures = 0;
+          if (result.serverUnavailable && (voiceFailures += 1) >= MAX_VOICE_FAILURES) {
             serverTts = false;
             voice.drop("tts");
           }

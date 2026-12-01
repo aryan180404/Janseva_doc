@@ -13,6 +13,7 @@ def health(app: Container = Depends(container)):
         "ok": True,
         "storage": app.storage,
         "llm": {"provider": app.extractor.provider, "model": app.extractor.model},
+        "vision": {"model": getattr(app.reader, "model", None)},
         "whatsapp": {"configured": app.wati is not None},
     }
 

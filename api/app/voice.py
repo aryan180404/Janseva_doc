@@ -17,6 +17,7 @@ from fastapi import HTTPException
 
 from . import aadhaar
 from .config import Settings
+from .http import Client
 
 GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 GROQ_MODEL = "whisper-large-v3"
@@ -30,6 +31,9 @@ LOCAL_STT_TIMEOUT = httpx.Timeout(60.0, connect=1.5)  # CPU transcription takes 
 LOCAL_TTS_TIMEOUT = httpx.Timeout(10.0, connect=1.5)
 # After a refused connection, leave the speech service alone this long instead of waiting on it every turn.
 LOCAL_RETRY_SECONDS = 120
+# ElevenLabs refuses a call when too many run at once. One short wait is better than losing the voice.
+ELEVEN_RETRY_STATUS = (429, 500, 502, 503, 504)
+ELEVEN_RETRY_SECONDS = 0.4
 log = logging.getLogger("janseva.voice")
 
 
@@ -66,7 +70,7 @@ class Voice:
         self._eleven_stt_model = settings.elevenlabs_stt_model
         self._client = client or httpx.Client(trust_env=False)
         # Groq must stay reachable through any configured proxy; the local service must not use it.
-        self._remote = client or httpx.Client()
+        self._remote = client or Client(repeat_posts=True)
         self._down_until = 0.0
         # Questions repeat on every call, so their audio is kept in memory.
         self._spoken: OrderedDict[str, bytes] = OrderedDict()
@@ -103,7 +107,10 @@ class Voice:
             stt = "elevenlabs"
             if self._eleven_voice:
                 tts = "elevenlabs"
-        return {"stt": {"engine": stt}, "tts": {"engine": tts}}
+        # Which model is in use, so a hosted copy can be checked without opening its settings.
+        stt_model = {"elevenlabs": self._eleven_stt_model, "groq-whisper": GROQ_MODEL}.get(stt)
+        tts_model = self._eleven_tts_model if tts == "elevenlabs" else None
+        return {"stt": {"engine": stt, "model": stt_model}, "tts": {"engine": tts, "model": tts_model}}
 
     def transcribe(self, content: bytes, language: str) -> dict:
         check_wav(content)
@@ -156,13 +163,20 @@ class Voice:
             return None
         return text if isinstance(text, str) else None
 
+    def _eleven(self, path: str, **request) -> httpx.Response:
+        url, headers = f"{ELEVEN_URL}/{path}", {"xi-api-key": self._eleven_key}
+        response = self._remote.post(url, headers=headers, **request)
+        if response.status_code in ELEVEN_RETRY_STATUS:
+            time.sleep(ELEVEN_RETRY_SECONDS)
+            response = self._remote.post(url, headers=headers, **request)
+        return response
+
     def _eleven_stt(self, content: bytes, language: str) -> str | None:
         if not self._eleven_key:
             return None
         try:
-            response = self._remote.post(
-                f"{ELEVEN_URL}/speech-to-text",
-                headers={"xi-api-key": self._eleven_key},
+            response = self._eleven(
+                "speech-to-text",
                 files={"file": ("audio.wav", content, "audio/wav")},
                 # Audio-event tags such as "(noise)" must not reach the form.
                 data={"model_id": self._eleven_stt_model, "tag_audio_events": "false", **_language(language, "language_code")},
@@ -190,9 +204,8 @@ class Voice:
                 self._spoken.move_to_end(text)
                 return self._spoken[text]
         try:
-            response = self._remote.post(
-                f"{ELEVEN_URL}/text-to-speech/{quote(self._eleven_voice, safe='')}",
-                headers={"xi-api-key": self._eleven_key},
+            response = self._eleven(
+                f"text-to-speech/{quote(self._eleven_voice, safe='')}",
                 params={"output_format": "mp3_44100_64"},
                 json={"text": text, "model_id": self._eleven_tts_model},
                 timeout=20.0,

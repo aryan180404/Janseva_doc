@@ -14,6 +14,7 @@ from typing import Protocol
 import httpx
 
 from .config import Settings
+from .http import Client
 
 URL = "https://api.groq.com/openai/v1/chat/completions"
 TIMEOUT_SECONDS = 45.0
@@ -46,7 +47,7 @@ class GroqVision:
     def __init__(self, api_key: str, model: str, client: httpx.Client | None = None):
         self._api_key = api_key
         self.model = model
-        self._client = client or httpx.Client()
+        self._client = client or Client(repeat_posts=True)
 
     def build_payload(self, prompt: str, jpeg: bytes) -> dict:
         payload = {

@@ -11,6 +11,8 @@ import re
 
 import httpx
 
+from .http import Client
+
 URL = "https://api.groq.com/openai/v1/chat/completions"
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 MAX_TEXT = 400
@@ -40,7 +42,7 @@ def wanted(application) -> dict[str, str]:
 class English:
     def __init__(self, api_key: str, model: str, client: httpx.Client | None = None):
         self._api_key, self._model = api_key, model
-        self._client = client or httpx.Client()
+        self._client = client or Client(repeat_posts=True)
 
     def spell(self, values: dict[str, str]) -> dict[str, str]:
         """Empty when there is no key or the model cannot be reached: the detail is then shown as it was said."""

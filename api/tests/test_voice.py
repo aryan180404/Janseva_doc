@@ -65,7 +65,9 @@ def transcribe(api, audio=AUDIO, language="mr"):
 )
 def test_status(voice_api, speech, key, stt, tts):
     api = voice_api(speech, key)
-    assert api.client.get("/voice/status").json() == {"stt": {"engine": stt}, "tts": {"engine": tts}}
+    status = api.client.get("/voice/status").json()
+    assert (status["stt"]["engine"], status["tts"]["engine"]) == (stt, tts)
+    assert status["stt"]["model"] == ("whisper-large-v3" if stt == "groq-whisper" else None)
 
 
 def test_transcribe_uses_the_local_service_first(voice_api):

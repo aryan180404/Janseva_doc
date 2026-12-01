@@ -132,8 +132,8 @@ export interface Health {
 }
 
 export interface VoiceStatus {
-  stt: { engine: string | null };
-  tts: { engine: string | null };
+  stt: { engine: string | null; model?: string | null };
+  tts: { engine: string | null; model?: string | null };
 }
 
 export interface Sample {

@@ -12,6 +12,7 @@ import logging
 import httpx
 
 from .. import aadhaar, intents, services
+from ..http import Client
 from .base import Extraction, Extractor, accept_fields
 
 URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -74,7 +75,7 @@ class GroqExtractor:
         self._api_key = api_key
         self.model = model
         self._fallback = fallback
-        self._client = client or httpx.Client()
+        self._client = client or Client(repeat_posts=True)
 
     def build_payload(
         self, message: str, language: str, pending_field_id: str | None, service: dict, stage: str = "collecting"

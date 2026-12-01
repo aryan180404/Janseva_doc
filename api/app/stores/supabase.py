@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 import httpx
 
+from ..http import Client
 from .base import BUCKET, HISTORY_COLUMNS, StoreError, pdf_path
 
 TIMEOUT_SECONDS = 30.0
@@ -42,7 +43,7 @@ class SupabaseStore:
     def __init__(self, url: str, key: str, client: httpx.Client | None = None):
         self.url = url.rstrip("/")
         self._headers = auth_headers(key)
-        self._client = client or httpx.Client(timeout=TIMEOUT_SECONDS)
+        self._client = client or Client(timeout=TIMEOUT_SECONDS)
 
     def _send(self, what: str, method: str, path: str, *, headers=None, allow_missing=False, **kwargs):
         try:

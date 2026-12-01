@@ -8,7 +8,7 @@ import { BargeInDetector, LONG_SILENCE_MS, isEcho, rms } from "./audio";
 import type { Voice } from "./hooks";
 import { browserCanRecognise, canRecord, listen, type Listening } from "./listen";
 import { isMuted, openMic, type Mic } from "./mic";
-import { delay, speakAloud, stopSpeaking, waitForQuiet } from "./speak";
+import { MAX_VOICE_FAILURES, delay, speakAloud, stopSpeaking, waitForQuiet } from "./speak";
 
 export type CallPhase = "idle" | "starting" | "speaking" | "listening" | "transcribing" | "thinking";
 
@@ -130,6 +130,7 @@ export function useCall(source: CallSource, promptCount: number) {
     let repeat = true;
     let silentTurns = 0;
     let failures = 0;
+    let voiceFailures = 0;
     let echoedLast = false;
 
     if (serverStt) {
@@ -161,7 +162,8 @@ export function useCall(source: CallSource, promptCount: number) {
           const result = await speakAloud(prompt.text, application.language, serverTts, watching?.playbackStarted);
           seed = watching?.stop() ?? null;
           if (!current()) return;
-          if (result.serverUnavailable) {
+          if (result.engine === "server" && !result.serverUnavailable) voiceFailures = 0;
+          if (result.serverUnavailable && (voiceFailures += 1) >= MAX_VOICE_FAILURES) {
             serverTts = false;
             sourceRef.current.voice.drop("tts");
           }

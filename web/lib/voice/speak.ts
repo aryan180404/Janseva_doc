@@ -80,6 +80,8 @@ export async function speakAloud(
   const { signal } = controller;
   let serverUnavailable = false;
   let engine: string | null = null;
+  // What the server voice has not said yet: the browser says it if the server fails part way.
+  let rest = text;
   try {
     if (useServer) {
       try {
@@ -94,12 +96,15 @@ export async function speakAloud(
           await play(blob, signal, begin);
           begin = undefined;
           engine = "server";
+          rest = parts.slice(i + 1).join(" ");
         }
       } catch (error) {
         serverUnavailable = !signal.aborted && error instanceof ApiError && error.status === 503;
       }
     }
-    if (!engine && !signal.aborted && (await browserSpeak(text, language, signal, onStart))) engine = "browser";
+    if (rest && !signal.aborted && (await browserSpeak(rest, language, signal, engine ? undefined : onStart))) {
+      engine ??= "browser";
+    }
   } finally {
     quietSince = Date.now();
     if (current === controller) current = null;

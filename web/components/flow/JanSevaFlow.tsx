@@ -77,7 +77,7 @@ export function JanSevaFlow() {
   const unspelled = live.application
     ? Object.entries(live.application.fields)
         .filter(([id, f]) => f.value && /[ऀ-ॿ]/.test(f.value) && !f.english && english[id]?.of !== f.value)
-        .map(([id, f]) => `${id}=${f.value}`)
+        .map(([id, f]) => JSON.stringify([id, f.value]))
         .join("\n")
     : "";
   const liveId = live.application?.id;
@@ -85,7 +85,7 @@ export function JanSevaFlow() {
     if (!unspelled || !liveId) return;
     let stale = false;
     const asked: Record<string, string> = Object.fromEntries(
-      unspelled.split("\n").map((entry) => [entry.slice(0, entry.indexOf("=")), entry.slice(entry.indexOf("=") + 1)]),
+      unspelled.split("\n").map((entry) => JSON.parse(entry) as [string, string]),
     );
     api.english(liveId).then(
       (found) => {

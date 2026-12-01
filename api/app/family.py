@@ -16,7 +16,7 @@ def split_names(value: str | None) -> list[str]:
 def names_needed(fields: dict) -> int | None:
     """How many names complete the list, or None when the family size is not known yet."""
     count = (fields.get(COUNT) or {}).get("value")
-    return max(int(count) - 1, 0) if count and count.isdigit() else None
+    return max(int(count) - 1, 0) if count and count.isdecimal() else None
 
 
 def names_missing(fields: dict) -> bool:

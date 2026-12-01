@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import threading
 import warnings
 
 import pypdfium2
@@ -9,6 +10,9 @@ from PIL import Image, ImageOps
 
 MAX_PIXELS = 40_000_000
 MAX_ENCODED_BYTES = 3 * 1024 * 1024  # comfortably inside Groq's request limit once base64 encoded
+
+
+_PDFIUM = threading.Lock()  # PDFium is not thread-safe, and requests run in several threads
 
 
 class ImageError(Exception):
@@ -59,14 +63,16 @@ def to_jpeg(content: bytes, longest_side: int = 2000) -> bytes:
 
 def pdf_first_page_jpeg(content: bytes, longest_side: int = 2000) -> bytes:
     try:
-        document = pypdfium2.PdfDocument(content)
-        try:
-            page = document[0]
-            width, height = page.get_size()
-            scale = min(longest_side / max(width, height, 1), 4.0)
-            image = page.render(scale=scale).to_pil()
-        finally:
-            document.close()
+        with _PDFIUM:
+            document = pypdfium2.PdfDocument(content)
+            try:
+                page = document[0]
+                width, height = page.get_size()
+                scale = min(longest_side / max(width, height, 1), 4.0)
+                # Copied, so the picture does not share PDFium's memory outside the lock.
+                image = page.render(scale=scale).to_pil().copy()
+            finally:
+                document.close()
     except Exception:
         raise ImageError("The PDF could not be read") from None
     return _to_jpeg(image, longest_side)

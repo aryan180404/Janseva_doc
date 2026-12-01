@@ -77,8 +77,8 @@ Vercel itself.
 **Anyone who finds the address can use your paid Groq and ElevenLabs keys and your Supabase storage.** Set spending limits,
 and pause the Vercel project after a demo. The list of all applications stays closed.
 
-Limits there: Supabase is required; files other than photos must be under 4 MB; the PDF needs a Devanagari font at
-`api/app/fonts/NotoSansDevanagari.ttf` (not added yet). Vercel may run several copies of the backend, and each only
+Limits there: Supabase is required; files other than photos must be under 4 MB; the PDF uses the bundled font
+`api/app/fonts/NotoSansDevanagari.ttf` (SIL Open Font License, `OFL.txt` beside it; one weight, so no bold). Vercel may run several copies of the backend, and each only
 guards against its own overlapping changes, so two changes to one application at the same moment can lose one.
 `render.yaml` is an alternative for the backend, as one always-on server (set `PUBLIC_API` to `true`).
 

@@ -135,7 +135,7 @@ function FieldItem({ spec, copy, application, busy, run, isBusy, english, apply,
   const itemRef = useRef<HTMLDivElement>(null);
   // A family of n has n-1 members besides the head.
   const members = Number(application.fields.family_members_count?.value ?? 0) - 1;
-  const names = (field.value ?? "").split(/[,;\n]|\s(?:and|और|आणि|व)\s/).map((n) => n.trim()).filter(Boolean);
+  const names = (field.value ?? "").split(/[,;\n]|\s(?:and|और|आणि|व|तथा)\s/i).map((n) => n.trim()).filter(Boolean);
   const alone = spec.id === "family_member_names" && members === 0;
   const wide = spec.type === "textarea" || Boolean(conflict) || editing;
 
@@ -183,7 +183,8 @@ function FieldItem({ spec, copy, application, busy, run, isBusy, english, apply,
             <input
               name="value"
               aria-label={fieldLabel(spec, language)}
-              defaultValue={field.value ?? ""}
+              // One line only: without this, the lines of an address would run together.
+              defaultValue={(field.value ?? "").replace(/\s*\n\s*/g, ", ")}
               type={spec.type === "date" ? "date" : "text"}
               inputMode={["number", "phone", "pincode"].includes(spec.type) ? "numeric" : undefined}
               autoFocus
@@ -191,7 +192,14 @@ function FieldItem({ spec, copy, application, busy, run, isBusy, english, apply,
             <button type="submit" className="jv-chip jv-chip-dark" disabled={busy === `field:${spec.id}`}>
               {copy.save}
             </button>
-            <button type="button" className="jv-chip" onClick={() => setEditing(false)}>
+            <button
+              type="button"
+              className="jv-chip"
+              onClick={() => {
+                setEditing(false);
+                setError(null);
+              }}
+            >
               {copy.cancel}
             </button>
           </form>
@@ -234,11 +242,9 @@ function FieldItem({ spec, copy, application, busy, run, isBusy, english, apply,
               {spelled}
             </span>
           )}
-          {names.length > 0 && (
-            <button type="button" className="jv-quiet" onClick={() => setEditing(true)} aria-label={`{copy.edit}: {fieldLabel(spec, language)}`}>
-              {copy.edit}
-            </button>
-          )}
+          <button type="button" className="jv-quiet" onClick={() => setEditing(true)} aria-label={`${names.length ? copy.edit : copy.typeField}: ${fieldLabel(spec, language)}`}>
+            {names.length ? copy.edit : copy.typeField}
+          </button>
           </>
         ) : field.value ? (
           <>

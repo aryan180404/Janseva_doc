@@ -17,6 +17,7 @@ class CachedStore:
         self._lock = threading.Lock()
         self._records: dict[str, dict] = {}
         self._documents: dict[str, list[dict]] = {}
+        self._writes = 0  # a read that began before a write may be out of date, so it is not kept
 
     def __getattr__(self, name):
         method = getattr(self._inner, name)
@@ -28,6 +29,7 @@ class CachedStore:
                 return method(*args, **kwargs)
             finally:
                 with self._lock:
+                    self._writes += 1
                     self._documents.clear()
 
         return call
@@ -36,9 +38,10 @@ class CachedStore:
         with self._lock:
             if application_id in self._records:
                 return copy.deepcopy(self._records[application_id])
+            writes = self._writes
         record = self._inner.get_application(application_id)
         if record is not None:
-            self._remember(record)
+            self._remember(record, writes)
         return record
 
     def create_application(self, record: dict) -> None:
@@ -52,6 +55,7 @@ class CachedStore:
             self._inner.update_application(record)
         except Exception:
             with self._lock:
+                self._writes += 1
                 self._records.pop(record["id"], None)
             raise
         self._remember(record)
@@ -60,13 +64,20 @@ class CachedStore:
         with self._lock:
             if application_id in self._documents:
                 return copy.deepcopy(self._documents[application_id])
+            writes = self._writes
         documents = self._inner.list_documents(application_id)
         with self._lock:
-            self._documents[application_id] = copy.deepcopy(documents)
+            if self._writes == writes:
+                self._documents[application_id] = copy.deepcopy(documents)
         return documents
 
-    def _remember(self, record: dict) -> None:
+    def _remember(self, record: dict, read_at: int | None = None) -> None:
+        """``read_at`` is the write count when a read began; None for a write."""
         with self._lock:
+            if read_at is None:
+                self._writes += 1
+            elif read_at != self._writes:
+                return
             if len(self._records) > 200:
                 self._records.clear()
                 self._documents.clear()

@@ -63,8 +63,9 @@ def _register(path: Path) -> tuple[str, str]:
     """Returns (regular, bold) ReportLab font names."""
     key = re.sub(r"\W+", "_", str(path))
     regular, bold = f"{key}-R", f"{key}-B"
-    if regular in pdfmetrics.getRegisteredFontNames():
-        return regular, bold
+    registered = pdfmetrics.getRegisteredFontNames()
+    if regular in registered:
+        return regular, bold if bold in registered else regular  # not every font has a bold face
     try:
         face = TTFont(regular, str(path), subfontIndex=0, shapable=True)
         bold_face = None

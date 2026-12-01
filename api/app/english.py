@@ -86,7 +86,9 @@ class English:
             application = workspace.load(application_id)
             english = application.state.setdefault("english", {})
             for field_id, text in found.items():
-                if application.fields[field_id]["value"] == values[field_id]:
-                    english[field_id] = {"of": values[field_id], "text": text}
+                value = application.fields[field_id]["value"]
+                # Long details are sent shortened; the spelling still belongs to the whole text.
+                if value and value[:MAX_TEXT] == values[field_id]:
+                    english[field_id] = {"of": value, "text": text}
             workspace.store.update_application(application.record)
         return application

@@ -12,8 +12,8 @@ import type {
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
-/** Hosted on Vercel: the backend is under /api on this same address. */
-export const SAME_ORIGIN = API_URL.startsWith("/");
+/** Hosted on Vercel, which refuses requests over 4.5 MB. */
+export const SMALL_UPLOADS = process.env.NEXT_PUBLIC_SMALL_UPLOADS === "1";
 
 export class ApiError extends Error {
   constructor(

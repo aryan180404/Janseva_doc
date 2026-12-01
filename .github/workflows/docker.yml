@@ -1,0 +1,25 @@
+# Starts the app exactly as a visitor would get it: docker compose, no .env file and no keys.
+name: Docker
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: No settings file is present
+        run: test ! -e .env && test ! -e api/.env && test -e .env.example
+      - name: Start
+        run: docker compose up --build --detach --wait --wait-timeout 240
+      - name: Main screen, API and PDF
+        run: bash .github/check.sh
+      - name: Logs
+        if: always()
+        run: docker compose ps -a && docker compose logs --no-color --tail 60

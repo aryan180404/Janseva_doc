@@ -1,6 +1,6 @@
 // Upload rules from the contract. The server repeats them and inspects the content.
 
-import { api, SAME_ORIGIN } from "./api";
+import { api, SMALL_UPLOADS } from "./api";
 import { describeExtraction } from "./format";
 import type { Application, Sample, Service } from "./types";
 
@@ -9,7 +9,7 @@ const HOSTED_BYTES = 4 * 1024 * 1024;
 const LONGEST_SIDE = 2400;
 
 async function fitForHost(file: File): Promise<File> {
-  if (!SAME_ORIGIN || file.size <= HOSTED_BYTES || !file.type.startsWith("image/")) return file;
+  if (!SMALL_UPLOADS || file.size <= HOSTED_BYTES || !file.type.startsWith("image/")) return file;
   const tooLarge = new Error(`${file.name}: The photo is too large to send. Please use one under 4 MB.`);
   let image: ImageBitmap;
   try {
@@ -44,7 +44,7 @@ export function uploadRejection(file: File, documentType: string): string | null
   if (file.size === 0) return "The file is empty.";
   if (file.size > MAX_BYTES) return "The file is larger than 10 MB.";
   // Vercel refuses requests over 4.5 MB. Photos are made smaller before sending; other files cannot be.
-  if (SAME_ORIGIN && file.size > HOSTED_BYTES && !file.type.startsWith("image/")) {
+  if (SMALL_UPLOADS && file.size > HOSTED_BYTES && !file.type.startsWith("image/")) {
     return "The file is larger than 4 MB. Please use a smaller file or a photo of the document.";
   }
   return null;

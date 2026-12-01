@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { api, errorMessage } from "@/lib/api";
+import { ApiError, api, errorMessage } from "@/lib/api";
 import { formatDateTime, langOf } from "@/lib/format";
 import { LAST_APPLICATION_KEY, useStored } from "@/lib/storage";
 import type { ApplicationSummary, Service } from "@/lib/types";
@@ -18,13 +18,19 @@ export function DocumentsView() {
   const { services, error: servicesError, reload: reloadServices } = useServices();
   const [applications, setApplications] = useState<ApplicationSummary[] | null>(null);
   const [listError, setListError] = useState<string | null>(null);
+  // Where others can reach the app, the list of all applications is closed.
+  const [listClosed, setListClosed] = useState(false);
 
   const loadList = useCallback(async () => {
     try {
       setApplications(await api.applications());
       setListError(null);
     } catch (reason) {
-      setListError(errorMessage(reason));
+      if (reason instanceof ApiError && reason.status === 404) {
+        setListClosed(true);
+        setApplications([]);
+        setListError(null);
+      } else setListError(errorMessage(reason));
     }
   }, []);
 
@@ -34,7 +40,7 @@ export function DocumentsView() {
 
   // The URL wins; otherwise fall back to the last application used, if the server still has it.
   const requested = params.get("app");
-  const selectedId = requested ?? (applications?.some((a) => a.id === lastId) ? lastId : null);
+  const selectedId = requested ?? (listClosed || applications?.some((a) => a.id === lastId) ? lastId : null);
   const { application, failure, busy, run, apply, reload, latest, isBusy } = useApplication(selectedId);
   const service = services?.find((s) => s.id === application?.service_id);
 
@@ -86,7 +92,7 @@ export function DocumentsView() {
             </Link>
           )}
         </div>
-        {applications?.length === 0 && <p className="text-sm text-slate-600">There are no applications yet.</p>}
+        {applications?.length === 0 && !selectedId && <p className="text-sm text-slate-600">There are no applications yet.</p>}
       </div>
 
       <ErrorNote message={failure?.message ?? null} onRetry={() => void reload()} />

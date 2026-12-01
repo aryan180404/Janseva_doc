@@ -3,9 +3,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# Where the visitor's browser finds the API. It is built into the page, so it is a build argument.
-ARG NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# The browser asks this website, under /api, from whatever address it was opened at; the website passes
+# the request on to the backend. Both are fixed when the image is built.
+ARG NEXT_PUBLIC_API_URL=/api
+ARG API_INTERNAL_URL=http://api:8000
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL API_INTERNAL_URL=$API_INTERNAL_URL NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
 FROM node:24-alpine

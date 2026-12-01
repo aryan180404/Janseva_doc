@@ -1,24 +1,49 @@
 # docker compose up --build   then open http://localhost:3000
-# Ports are bound to this computer only: the app has no login yet.
+# No keys and no .env file are needed. To use keys, copy .env.example to .env and fill in what you have.
+# There is no login: anyone who can reach port 3000 can use the app and any keys given to it.
 services:
   api:
     build: ./api
-    env_file:
-      - path: ./api/.env
-        required: false
     environment:
-      PDF_FONT_PATH: /usr/share/fonts/truetype/lohit-devanagari/Lohit-Devanagari.ttf
+      # Only the website can reach this container; no port of it is published. It is called by another
+      # name than localhost, which the API otherwise refuses. The list of all applications stays closed.
+      PUBLIC_API: "true"
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      GROQ_VISION_MODEL: ${GROQ_VISION_MODEL:-}
+      GROQ_SEND_DOCUMENT_IMAGES: ${GROQ_SEND_DOCUMENT_IMAGES:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      ELEVENLABS_VOICE_ID: ${ELEVENLABS_VOICE_ID:-}
+      ELEVENLABS_TTS_MODEL: ${ELEVENLABS_TTS_MODEL:-}
+      ELEVENLABS_STT_MODEL: ${ELEVENLABS_STT_MODEL:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      WATI_API_ENDPOINT: ${WATI_API_ENDPOINT:-}
+      WATI_API_TOKEN: ${WATI_API_TOKEN:-}
+      WATI_WEBHOOK_SECRET: ${WATI_WEBHOOK_SECRET:-}
     volumes:
       - janseva-data:/app/data
-    ports:
-      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    restart: unless-stopped
 
   web:
     build: ./web
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
-      - "127.0.0.1:3000:3000"
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    restart: unless-stopped
 
 volumes:
   janseva-data:

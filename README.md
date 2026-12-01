@@ -24,18 +24,21 @@ against official rules, and the office in the visit message is a placeholder.
 
 ## Run with Docker
 
-Copy the settings file and fill in what you have (everything is optional):
-
-```powershell
-Copy-Item api\.env.example api\.env
-```
-
 ```powershell
 docker compose up --build
 ```
 
 Open http://localhost:3000 in Chrome or Edge and allow the microphone. Browsers allow the microphone only on
 `localhost` or a secure `https` address.
+
+No keys are needed. To use some, first copy the settings file and fill in what you have:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Only port 3000 is open: the site passes `/api` on to the backend. There is no login, so anyone who can reach that port
+can use the app and the keys given to it.
 
 ## Run without Docker
 
@@ -121,4 +124,4 @@ npm --prefix web run typecheck
 - Use made-up details: audio, answers and documents go to ElevenLabs and Groq.
 - Hindi and Marathi wording needs a native speaker's check.
 - The WhatsApp code has received a message but has not completed a full exchange.
-- The Docker setup was written on a computer without Docker, so it has not been run yet.
+- The Docker setup is started without keys on GitHub at every push (`.github/workflows/docker.yml`).

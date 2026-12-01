@@ -61,7 +61,8 @@ def load_settings(env_file: Path | None = None) -> Settings:
     values.update({k: v for k, v in os.environ.items() if v})
 
     def get(name: str, default: str = "") -> str:
-        return (values.get(name) or "").strip() or default
+        # Hosting dashboards have a box for the value alone; a whole "NAME=value" line is often pasted there.
+        return (values.get(name) or "").strip().removeprefix(f"{name}=").strip() or default
 
     return Settings(
         groq_api_key=get("GROQ_API_KEY"),

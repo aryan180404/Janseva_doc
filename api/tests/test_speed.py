@@ -5,6 +5,7 @@ import httpx
 import pytest
 
 from app import voice as voice_module
+from app.config import load_settings
 from app.http import Client
 from app.stores import StoreError
 from app.workspace import Workspace
@@ -102,3 +103,9 @@ def test_a_repeated_upload_sends_the_whole_file_again():
         "https://x.test", files={"file": ("a.wav", b"audio", "audio/wav")}
     )
     assert bodies[0] == bodies[1] and b"audio" in bodies[1]
+
+
+@pytest.mark.parametrize("value", ["openai/gpt-oss-120b", "GROQ_MODEL=openai/gpt-oss-120b", " GROQ_MODEL= openai/gpt-oss-120b "])
+def test_a_whole_line_pasted_as_a_setting_still_works(monkeypatch, tmp_path, value):
+    monkeypatch.setenv("GROQ_MODEL", value)
+    assert load_settings(tmp_path / "none").groq_model == "openai/gpt-oss-120b"

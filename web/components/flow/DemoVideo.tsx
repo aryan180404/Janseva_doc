@@ -1,25 +1,20 @@
 export const DEMO_VIDEO = "https://youtu.be/CSPju5EBytw";
 
-/** A small television that has wandered onto the desktop, with a note about why it is here. */
+/** A message saying why the demo video is here, and the link to it. */
 export function DemoVideo() {
   return (
-    <a className="os-demo" href={DEMO_VIDEO} target="_blank" rel="noopener noreferrer">
-      <svg className="os-demo-tv" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
-        <g className="os-demo-aerials" fill="none" stroke="#1d1d1f" strokeWidth="3" strokeLinecap="round">
-          <path d="M34 20 24 6" />
-          <path d="M38 20 50 8" />
-          <circle cx="23" cy="5" r="3" fill="#1d1d1f" stroke="none" />
-          <circle cx="51" cy="7" r="3" fill="#1d1d1f" stroke="none" />
-        </g>
-        <path d="M22 60 18 68M50 60l4 8" stroke="#1d1d1f" strokeWidth="4" strokeLinecap="round" />
-        <rect x="5" y="19" width="62" height="43" rx="13" fill="#d90f0f" />
-        <path className="os-demo-play" d="M30 31.500v18a1.500 1.500 0 0 0 2.300 1.300l14-9a1.500 1.500 0 0 0 0-2.600l-14-9a1.500 1.500 0 0 0-2.300 1.300Z" fill="#fff" />
-      </svg>
-      <span className="os-demo-text">
-        <b>Psst, watch the demo!</b>
-        <span>Our video got stuck on the submissions page, so it lives here.</span>
-        <span className="sr-only">Opens YouTube in a new tab</span>
-      </span>
-    </a>
+    <aside className="os-demo" aria-label="Demo video">
+      <p>Our video got stuck on the submissions page, so it lives here.</p>
+      <a href={DEMO_VIDEO} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="m12 2.800 2.800 6 6.500.8-4.800 4.500 1.300 6.500L12 17.400l-5.800 3.200 1.300-6.500-4.800-4.500 6.500-.8Z" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinejoin="round" />
+        </svg>
+        Watch on YouTube
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
+    </aside>
   );
 }

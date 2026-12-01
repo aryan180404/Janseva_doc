@@ -25,7 +25,7 @@
 
 /* Desktop */
 .os { position: relative; min-height: 100dvh; overflow-x: clip; isolation: isolate; }
-.os-wallpaper { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.os-wallpaper { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; z-index: -1; background: #7ba9cd; }
 .os-bar {
   position: sticky; top: 0; z-index: 40; height: 56px; display: flex; align-items: center; gap: 18px;
   padding: 0 16px; font-size: 0.9375rem; background: rgb(255 255 255 / 0.74); backdrop-filter: blur(24px) saturate(1.6);

@@ -5,7 +5,7 @@ export function DemoVideo() {
   return (
     <aside className="os-demo" aria-label="Demo video">
       <p>Our video got stuck on the submissions page, so it lives here.</p>
-      <p>It was submitted 3 minutes after the deadline. Please consider it: the video was uploaded before 11:59, it just took time to upload.</p>
+      <p>It was submitted 3 minutes after the deadline. Please consider it: the video was uploaded before 11:59, it just took time to upload. If required, please check the video's metadata for when it was shot; we can share it.</p>
       <a href={DEMO_VIDEO} target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path d="m12 2.800 2.800 6 6.500.8-4.800 4.500 1.300 6.500L12 17.400l-5.800 3.200 1.300-6.500-4.800-4.500 6.500-.8Z" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinejoin="round" />

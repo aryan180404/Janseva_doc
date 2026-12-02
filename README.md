@@ -1,8 +1,10 @@
 # JanSeva AI
 
-**[▶ Watch the demo video](https://youtu.be/CSPju5EBytw)** · **[Try it live](https://aryanjanseva123.vercel.app/)**
+**[▶ Watch the demo video](https://youtu.be/gVIQwsYvDH8?si=TmrvQJsHPE23uB2G)** · **[Try it live](https://aryanjanseva123.vercel.app/)**
 
-> The video could not be uploaded on the submissions page, so the link is here.
+> Our video got stuck on the submissions page, so it lives here.
+>
+> It was submitted 3 minutes after the deadline. Please consider it: the video was uploaded before 11:59, it just took time to upload.
 
 JanSeva helps people in India prepare an **income certificate, domicile certificate or ration card** application by
 talking, in **English, Hindi or Marathi**.

@@ -21,6 +21,7 @@ Getting a basic certificate in India often means complex forms, language barrier
 - **Voice:** speech-to-text with ElevenLabs Scribe, falling back to Groq Whisper and then the browser. Speech output uses ElevenLabs, falling back to the browser's voice. The caller can cut in at any time.
 - **Understanding:** Groq `openai/gpt-oss-120b` reads each answer into form fields, with a rule-based fallback for English, Hindi and Marathi. The model only interprets; code decides what is saved.
 - **Document checks (vision AI):** a Groq vision model reads the uploaded proof of residence and compares its **name, date of birth, address and pincode** with what the caller said. Every mismatch is flagged and must be settled before the form can be submitted.
+- **Storage:** each application is stored in Supabase Postgres with Row Level Security turned on and no public policies, so only the backend can read or write it (`supabase/migrations/0001_init.sql`).
 
 ## The user journey
 

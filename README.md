@@ -11,7 +11,16 @@ talking, in **English, Hindi or Marathi**.
 > conversation is driven by one endpoint (`POST /ai/next-question`) and plain audio in and out, so a telephony
 > provider can take the place of the browser.
 
-## What happens
+## Problem and scope
+
+Getting a basic certificate in India often means complex forms, language barriers, document requirements and several office visits. JanSeva replaces the form with one phone call. The MVP is deliberately scoped to **3 services** (income certificate, domicile certificate, ration card) and **2 documents** (a proof of residence and a photograph). Each decision is recorded in `docs/BRIEF.md`.
+
+**How it works**
+- **Voice:** speech-to-text with ElevenLabs Scribe, falling back to Groq Whisper and then the browser. Speech output uses ElevenLabs, falling back to the browser's voice. The caller can cut in at any time.
+- **Understanding:** Groq `openai/gpt-oss-120b` reads each answer into form fields, with a rule-based fallback for English, Hindi and Marathi. The model only interprets; code decides what is saved.
+- **Document checks (vision AI):** a Groq vision model reads the uploaded proof of residence and compares its **name, date of birth, address and pincode** with what the caller said. Every mismatch is flagged and must be settled before the form can be submitted.
+
+## The user journey
 
 1. **Call**: JanSeva asks for the language in all three languages, then the form. The caller can cut in at any time.
 2. **Message**: a message arrives with a link to the form.
@@ -70,8 +79,8 @@ npm --prefix web run dev
 
 ## Put it online: Vercel
 
-`vercel.json` deploys two services on one address: `web` (the site, `/`) and `api` (the backend, `/api`). Not yet tried on
-Vercel itself.
+`vercel.json` deploys two services on one address: `web` (the site, `/`) and `api` (the backend, `/api`). Live at
+https://aryanjanseva123.vercel.app/.
 
 1. Add New > Project > this repository. **Root Directory**: the repository itself, not `web`.
 2. Environment variables: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,

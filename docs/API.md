@@ -294,3 +294,10 @@ WhatsApp
    visually. If ReportLab cannot do it correctly, use another renderer and say so. The next-steps part
    includes a "carry these original documents" checklist.
 
+## Amendment: storage check
+
+- GET /health?check=storage adds "storage_check": {"ok": true} or {"ok": false, "error": str}, and sets
+  "ok" to false on failure. It makes one read that matches no record. Plain /health does not touch storage.
+- A Supabase request that gets no response names the cause in its error: an invalid SUPABASE_URL, a host
+  that was not found, a timeout, or a TLS failure. SUPABASE_URL is accepted quoted, without https://, or
+  ending in /rest/v1.

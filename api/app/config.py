@@ -55,6 +55,18 @@ class Settings:
         return bool(self.wati_api_endpoint and self.wati_api_token)
 
 
+def clean_supabase_url(url: str) -> str:
+    """Accept the forms people copy: quoted, without https://, or with the /rest/v1 API path."""
+    url = url.strip().strip("'\"").strip().rstrip("/")
+    if not url:
+        return ""
+    if "://" not in url:
+        url = "https://" + url
+    for suffix in ("/rest/v1", "/storage/v1"):
+        url = url.removesuffix(suffix)
+    return url.rstrip("/")
+
+
 def load_settings(env_file: Path | None = None) -> Settings:
     """Real environment variables win over api/.env. os.environ is not modified."""
     values = {k: v for k, v in dotenv_values(env_file or API_DIR / ".env").items() if v}
@@ -69,7 +81,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         groq_model=get("GROQ_MODEL", DEFAULT_GROQ_MODEL),
         groq_vision_model=get("GROQ_VISION_MODEL", DEFAULT_GROQ_VISION_MODEL),
         groq_send_document_images=get("GROQ_SEND_DOCUMENT_IMAGES", "true").lower() not in ("0", "false", "no", "off"),
-        supabase_url=get("SUPABASE_URL").rstrip("/"),
+        supabase_url=clean_supabase_url(get("SUPABASE_URL")),
         supabase_secret_key=get("SUPABASE_SECRET_KEY"),
         supabase_service_role_key=get("SUPABASE_SERVICE_ROLE_KEY"),
         pdf_font_path=get("PDF_FONT_PATH"),

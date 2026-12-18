@@ -97,6 +97,10 @@ and pause the Vercel project after a demo. The list of all applications stays cl
 Limits there: Supabase is required; files other than photos must be under 4 MB; the PDF uses the bundled font
 `api/app/fonts/NotoSansDevanagari.ttf` (SIL Open Font License, `OFL.txt` beside it; one weight, so no bold). Vercel may run several copies of the backend, and each only
 guards against its own overlapping changes, so two changes to one application at the same moment can lose one.
+If a call ends with "Storage error: Supabase ... could not connect", open `/api/health?check=storage` on
+the site: it tries Supabase and names the cause. Usually `SUPABASE_URL` is wrong (it must be the Project URL,
+`https://<project-ref>.supabase.co`, from Project Settings > API) or the free project is paused (restore it in
+the Supabase dashboard). Redeploy after changing a variable.
 `render.yaml` is an alternative for the backend, as one always-on server (set `PUBLIC_API` to `true`).
 
 ## Keys: `api/.env`

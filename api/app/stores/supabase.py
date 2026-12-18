@@ -24,6 +24,22 @@ def auth_headers(key: str) -> dict[str, str]:
     return {"apikey": key, "Authorization": f"Bearer {key}"}
 
 
+def connection_problem(error: Exception) -> str:
+    """Why no response came, in words that point at the fix. Never includes the key."""
+    if isinstance(error, (httpx.UnsupportedProtocol, httpx.InvalidURL, UnicodeError)):
+        return "SUPABASE_URL is not a valid address; it should look like https://<project-ref>.supabase.co"
+    if isinstance(error, httpx.TimeoutException):
+        return "could not connect (timed out); the project may be paused or restoring"
+    text = str(error).lower()
+    if any(word in text for word in ("name or service not known", "nodename nor servname", "getaddrinfo",
+                                     "name resolution", "no address associated", "-2]", "-3]", "11001")):
+        return ("could not connect: the host in SUPABASE_URL was not found; check it in Supabase > Project Settings"
+                " > API, and that the project exists and is not paused")
+    if "certificate" in text or "ssl" in text or "tls" in text:
+        return "could not connect: secure connection (TLS) failed"
+    return "could not connect"
+
+
 def _missing_object(response: httpx.Response) -> bool:
     """Storage reports a missing object as 404, or as 400 with statusCode "404" in the body."""
     if response.status_code == 404:
@@ -50,8 +66,8 @@ class SupabaseStore:
             response = self._client.request(
                 method, self.url + path, headers={**self._headers, **(headers or {})}, **kwargs
             )
-        except (httpx.HTTPError, httpx.InvalidURL, UnicodeError):
-            raise StoreError(f"Supabase {what} failed: could not connect") from None
+        except (httpx.HTTPError, httpx.InvalidURL, UnicodeError) as error:
+            raise StoreError(f"Supabase {what} failed: {connection_problem(error)}") from None
         if response.is_success:
             return response
         if allow_missing and _missing_object(response):

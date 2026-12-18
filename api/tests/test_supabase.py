@@ -197,3 +197,46 @@ def test_migration_matches_the_store():
         assert f"grant select, insert, update, delete on public.{table} to service_role" in sql
     assert "create policy" not in sql.lower()
     assert "'citizen-documents',\n  false" in sql
+
+
+@pytest.mark.parametrize(
+    "error, words",
+    [
+        (httpx.ConnectError("[Errno -2] Name or service not known"), "host in SUPABASE_URL was not found"),
+        (httpx.ConnectTimeout("timed out"), "timed out"),
+        (httpx.UnsupportedProtocol("missing scheme"), "not a valid address"),
+    ],
+)
+def test_network_failures_say_why(make_api, tmp_path, error, words):
+    def down(request):
+        error.request = request
+        raise error
+
+    api = make_api(Settings(data_dir=tmp_path / "data"), store=SupabaseStore(URL, "sb_secret_x", mock_client(down)))
+    response = api.client.get("/applications")
+    assert response.status_code == 502 and words in response.json()["detail"]
+    health = api.client.get("/health", params={"check": "storage"}).json()
+    assert health["ok"] is False and words in health["storage_check"]["error"]
+
+
+def test_health_storage_check_passes(make_api, tmp_path):
+    api = make_api(Settings(data_dir=tmp_path / "data"), store=make_store(FakeSupabase()))
+    assert api.client.get("/health", params={"check": "storage"}).json()["storage_check"] == {"ok": True}
+    assert "storage_check" not in api.client.get("/health").json()
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "https://abc.supabase.co",
+        "abc.supabase.co",
+        '"https://abc.supabase.co/"',
+        "https://abc.supabase.co/rest/v1/",
+        "SUPABASE_URL=https://abc.supabase.co",
+    ],
+)
+def test_supabase_url_forms(tmp_path, monkeypatch, raw):
+    from app.config import load_settings
+
+    monkeypatch.setenv("SUPABASE_URL", raw)
+    assert load_settings(tmp_path / "none.env").supabase_url == "https://abc.supabase.co"

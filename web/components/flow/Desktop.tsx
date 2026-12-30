@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { DemoVideo } from "./DemoVideo";
 import { Icon, type IconName } from "./Icon";
+import { MeetTheMaker } from "./MeetTheMaker";
 
 function useClock(): Date | null {
   const [now, setNow] = useState<Date | null>(null);
@@ -67,6 +68,7 @@ export function Desktop({
       </header>
       {children}
       {atHome && <DemoVideo />}
+      {atHome && <MeetTheMaker />}
       {dock && (
         <div className="os-dock" aria-hidden="true">
           {DOCK.map((item) => (

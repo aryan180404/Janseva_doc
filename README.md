@@ -2,7 +2,7 @@
 
 > **Prototype.** This is a student prototype by Aryan Agarwal (College of Engineering Pune, COEP), built to demonstrate capability. It is not a production system. All demo data is made up; submission is simulated.
 
-**[▶ Watch the demo video](https://youtu.be/gVIQwsYvDH8?si=TmrvQJsHPE23uB2G)** · **[Try it live](https://aryanjanseva123.vercel.app/)**
+**[▶ Watch the demo video](https://youtu.be/gVIQwsYvDH8?si=TmrvQJsHPE23uB2G)** · **[Try it live](https://aryanjanseva123.vercel.app/)** · **[Meet the maker: Aryan's portfolio](https://aryanagarwalsportfolio.vercel.app)**
 
 JanSeva helps people in India prepare an **income certificate, domicile certificate or ration card** application by
 talking, in **English, Hindi or Marathi**.

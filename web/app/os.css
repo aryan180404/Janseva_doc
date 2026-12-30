@@ -73,23 +73,22 @@
 .os-demo a:hover { background: #dbff4d; }
 .os-demo a:active { background: #b5da22; }
 
-/* The maker: the other sticker, in the corner across from it. The hand waves a few times, then rests. */
-.jv .os-maker {
-  position: fixed; right: 18px; bottom: 14px; z-index: 6; display: inline-flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px 0 20px;
-  border: 2px solid #101010; border-radius: 24px; background: #ffa51f; color: #101010; rotate: 3deg; transition: background-color 0.15s;
-}
-.os-maker-text { display: grid; font-size: 0.875rem; line-height: 1.15; }
-.os-maker-text b { font-size: 1rem; font-weight: 700; }
-.os-maker-text span { font-weight: 500; }
-/* A white edge, as if cut out of paper, keeps the dark hair clear of the wallpaper. */
-.os-maker-peek { position: absolute; right: 20px; top: -39px; overflow: visible; pointer-events: none; filter: drop-shadow(1.5px 0 #fff) drop-shadow(-1.5px 0 #fff) drop-shadow(0 -1.5px #fff); }
-.os-maker-hand { transform-origin: 18px 40px; animation: os-wave 6s 1s ease-in-out 5; }
-.os-maker-head { transform: translateY(3px); transition: transform 0.3s var(--ease); }
-.jv .os-maker:hover { background: #ffb84d; }
-.jv .os-maker:active { background: #f09000; }
-.jv .os-maker:focus-visible { outline: 3px solid #101010; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
-.os-maker:is(:hover, :focus-visible) .os-maker-head { transform: translateY(-4px); }
-.os-maker:is(:hover, :focus-visible) .os-maker-hand { animation: os-wave-back 0.6s ease-in-out 3; }
+/* The maker: the other sticker, in the corner across from it. Its right end peels (MeetTheMaker.tsx); the link itself keeps still. */
+.jv .os-maker { position: fixed; right: 18px; bottom: 14px; z-index: 6; width: 280px; height: 54px; border-radius: 27px; color: #101010; rotate: 3deg; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.jv .os-maker:focus-visible { outline: 3px solid #101010; outline-offset: 4px; box-shadow: 0 0 0 4px #fff; }
+.os-maker-sticker { position: absolute; inset: 0; pointer-events: none; transition: transform 0.16s var(--ease); }
+.os-maker:active .os-maker-sticker { transform: scale(0.95); }
+.os-maker-sticker > span { position: absolute; inset: 0; border: 2px solid #101010; border-radius: 27px; transform-origin: 0 0; }
+.os-maker-under { display: flex; align-items: center; justify-content: flex-end; padding-right: 15px; background: #ff6fa5; font-size: 1.375rem; font-weight: 800; }
+.os-maker-under:not([lang="en"]) { padding-right: 9px; font-size: 0.875rem; }
+.os-maker-front { overflow: hidden; display: grid; align-content: center; padding-left: 20px; background: #ffa51f; font-size: 0.9375rem; line-height: 1.2; transition: background-color 0.15s; }
+.os-maker-front b { font-size: 1.0625rem; font-weight: 700; }
+.os-maker-front > span { font-weight: 500; }
+.os-maker-front svg { position: absolute; right: 48px; top: 14px; }
+.os-maker:hover .os-maker-front { background: #ffb23d; }
+.os-maker-shade { position: absolute; inset: -2px; border-radius: 27px; transform-origin: 0 0; background: #101010; opacity: 0.22; }
+.os-maker-back { background: #fff; }
+.os-maker-crease { background: #101010; }
 
 /* The window in use is in front and sharp */
 .os-stage { position: relative; min-height: calc(100dvh - 56px); display: grid; place-items: center; padding: 20px 20px 96px; }
@@ -329,8 +328,6 @@
 .jv-done .jv-done-id { margin-top: 10px; font-size: 0.9375rem; overflow-wrap: anywhere; }
 
 @keyframes os-nudge { 50% { transform: translate(7px, 6px); } }
-@keyframes os-wave { 0%, 20%, 100% { transform: none; } 4%, 12% { transform: rotate(-16deg); } 8%, 16% { transform: rotate(12deg); } }
-@keyframes os-wave-back { 25% { transform: rotate(-16deg); } 75% { transform: rotate(12deg); } }
 @keyframes os-rise { from { transform: translateY(26px) scale(0.97); filter: blur(6px); } }
 @keyframes os-slide { from { transform: translateX(120%); } }
 @keyframes os-drop { from { transform: translateY(-160%); } }
@@ -347,8 +344,8 @@
   /* Leave the corner to the call. */
   .jv-dash { width: calc(100% - 21.5rem - 58px); margin-left: 24px; margin-right: auto; }
 }
-@media (min-width: 1300px) {
-  /* Room beside the window for a bigger sticker. */
+@media (min-width: 1300px) and (min-height: 800px) {
+  /* Room below the window for a bigger sticker. */
   .jv .os-maker { scale: 1.2; transform-origin: 100% 100%; }
 }
 @media (min-width: 1400px) {
@@ -425,19 +422,29 @@
   .jv .jv-primary { width: 100%; }
   .jv[data-scene="submitted"] .os-call-layer { padding: 16px; }
 }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   /* No room side by side: one sticker above the other. */
   .jv .os-maker { bottom: calc(142px + env(safe-area-inset-bottom)); }
 }
+@media (min-width: 481px) and (max-height: 500px), (min-width: 840px) and (max-height: 616px) {
+  /* A phone on its side, or a very low window: a short sticker, all label. */
+  .jv .os-maker { width: 176px; height: 48px; }
+  .os-maker-sticker > .os-maker-front { clip-path: none !important; }
+  .os-maker-under, .os-maker-shade, .os-maker-back, .os-maker-crease, .os-maker-front svg { display: none !important; }
+}
+@media (min-width: 840px) and (max-height: 616px) {
+  /* The window reaches the corner, so it moves up between Home and the clock. */
+  .jv .os-maker { inset: 4px 172px auto auto; z-index: 41; rotate: 2deg; }
+}
 @media (min-width: 481px) and (max-width: 760px) and (max-height: 500px) {
-  /* A small phone on its side: the empty end of the bar is the only free spot. */
+  /* The empty end of the bar is the only free spot. */
   .jv .os-maker { inset: 6px auto auto 16px; z-index: 41; }
-  .os-maker-peek { display: none; }
 }
 @media (max-width: 480px) and (max-height: 500px) {
-  /* Zoomed in: it waits at the end of the page. */
+  /* Zoomed in: it waits near the end of the page. */
   .jv .os-maker { position: absolute; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .os-maker:active .os-maker-sticker { transform: none; }
   .jv * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
